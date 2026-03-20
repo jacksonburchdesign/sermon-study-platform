@@ -11,7 +11,11 @@ const { data: response, pending, error } = await useFetch(
 
 const sermon = computed(() => response.value?.data?.[0])
 
+// UPDATED: Checks for YouTube URL first, then falls back to MP4
 const videoUrl = computed(() => {
+  if (sermon.value?.attributes?.youtubeUrl) {
+    return sermon.value.attributes.youtubeUrl;
+  }
   const relativePath = sermon.value?.attributes?.VideoFile?.data?.attributes?.url
   return relativePath ? `${config.public.strapiUrl}${relativePath}` : null
 })
@@ -135,7 +139,7 @@ const handleSeek = (seconds) => {
               :chapters="processedChapters"
               @chapter-change="activeChapterIndex = $event"
               @time-update="saveProgress($event, false)"
-              @video-ended="saveProgress(duration, true)"
+              @video-ended="saveProgress(lastSavedTime, true)"
             />
           </div>
         </div>
